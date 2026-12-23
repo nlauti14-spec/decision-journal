@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Decisions">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151b22" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Decision Journal</title>
+<style>
+:root{
+  --bg:#f4f1ea;--surface:#fffdf8;--ink:#1f2a36;--muted:#66717d;--line:#ddd6c8;
+  --accent:#2f3e50;--accent-ink:#fffdf8;--accent-soft:#e4e8ec;
+  --gold:#b8862e;--gold-soft:#f5ead2;
+  --good:#2d7a4a;--good-soft:#e2f0e5;--bad:#a8432f;--bad-soft:#f6e2dc;--mid:#8a6a1c;--mid-soft:#f4ecd5;
+  --display:'Fraunces',Georgia,serif;--body:'Inter',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151b22;--surface:#1d252e;--ink:#e8e4da;--muted:#9aa4ae;--line:#323d49;
+  --accent:#c9d4df;--accent-ink:#151b22;--accent-soft:#26313d;
+  --gold:#e0b45c;--gold-soft:#3a3020;
+  --good:#7ccb98;--good-soft:#1b3326;--bad:#ee9a86;--bad-soft:#3d221c;--mid:#e3c172;--mid-soft:#352c17;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+body{min-height:100vh;min-height:100dvh;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 24px}
+header.top{margin:6px 0 18px}
+header.top h1{font:700 32px/1.05 var(--display);margin:0;letter-spacing:-.015em}
+header.top .sub{color:var(--muted);font-size:14px;margin-top:5px}
+h2{font:700 19px/1.25 var(--display);margin:24px 0 10px;display:flex;align-items:baseline;gap:8px}
+h2 small{font:500 13px var(--body);color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.hidden{display:none!important}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:600;font-size:17px;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.soft{background:var(--accent-soft);color:var(--ink)}
+.btn.gold{background:var(--gold);color:#1f1a10}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* list */
+.item{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:10px}
+.item .t{font-weight:600;font-size:16.5px;line-height:1.3}
+.item .m{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
+.item.due{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.pill{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--ink)}
+.pill.gold{background:var(--gold-soft);color:var(--mid)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.mid{background:var(--mid-soft);color:var(--mid)}
+.empty{text-align:center;padding:28px 18px}
+.empty b{display:block;font:700 20px var(--display);margin-bottom:6px}
+
+/* form */
+label.f{display:block;margin-top:18px}
+label.f>span{display:block;font-weight:600;margin-bottom:3px}
+label.f>em{display:block;font-style:normal;color:var(--muted);font-size:13.5px;margin-bottom:7px}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:16px}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.conf{display:flex;align-items:center;gap:14px}
+.conf input{flex:1;accent-color:var(--gold)}
+.conf b{font:700 26px var(--display);min-width:64px;text-align:right}
+.bias{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.bias label{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:flex-start}
+.bias label:first-child{border-top:0}
+.bias input{margin-top:4px;width:20px;height:20px;accent-color:var(--accent);flex:none}
+.bias b{display:block;font-size:15px}
+.bias span{font-size:13.5px;color:var(--muted)}
+details.more{margin-top:18px}
+details.more summary{cursor:pointer;font-weight:600;color:var(--muted);list-style:none}
+details.more summary::before{content:"+ "}
+details.more[open] summary::before{content:"– "}
+.formbar{margin-top:24px}
+
+/* detail */
+.back{border:0;background:none;color:var(--muted);font-size:15px;padding:4px 0;margin-bottom:6px}
+.dt h1{font:700 26px/1.2 var(--display);margin:4px 0 8px}
+.sec{margin-top:16px}
+.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 4px}
+.sec p{margin:0;white-space:pre-wrap}
+.predict{background:var(--gold-soft);border-radius:14px;padding:14px;margin-top:16px}
+.predict .p{font:600 17px/1.35 var(--display)}
+.predict .c{font-size:13px;color:var(--mid);margin-top:6px;font-weight:600}
+.q{margin-top:18px}
+.q>b{display:block;margin-bottom:8px}
+.result{border-radius:14px;padding:14px;margin-top:16px;background:var(--accent-soft)}
+.dtools{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.dtools button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-size:14px}
+
+/* insights */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.tile b{display:block;font:700 26px/1.1 var(--display)}
+.tile span{font-size:12px;color:var(--muted)}
+.cal{display:grid;gap:12px}
+.cal .r{display:grid;grid-template-columns:64px 1fr 44px;gap:10px;align-items:center;font-size:14px}
+.cal .bar{position:relative;height:14px;background:var(--line);border-radius:7px;overflow:visible}
+.cal .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:7px}
+.cal .bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold);text-decoration:none}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--gold-soft)}
+.lesson{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin:12px 0}
+.lesson small{display:block;color:var(--muted)}
+
+/* tools */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc label span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.money{position:relative}.money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.money input{padding-left:24px}
+.out{margin-top:16px;padding:16px;border-radius:14px;background:var(--accent-soft)}
+.out .big{font:700 30px/1.1 var(--display)}
+.out p{margin:8px 0 0}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{flex:1;max-width:130px;border:0;background:none;padding:6px 4px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="page"]{color:var(--ink);font-weight:600}
+nav.tabs .plus span{width:44px;height:44px;margin-top:-4px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+nav.tabs .plus svg{stroke-width:2.4}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- JOURNAL -->
+<section id="v-journal">
+  <header class="top"><h1>Decision Journal</h1><div class="sub">Decide on purpose, then check how it turned out</div></header>
+  <div id="list"></div>
+</section>
+
+<!-- NEW / EDIT -->
+<section id="v-new" class="hidden">
+  <header class="top"><h1 id="formH">New decision</h1><div class="sub">Write it down before you know how it ends</div></header>
+  <form id="form" autocomplete="off">
+    <label class="f"><span>What are you deciding?</span>
+      <input type="text" id="fTitle" placeholder="e.g. Accept the vendor's 10%-off promo" required></label>
+    <div class="f" style="margin-top:14px"><div class="chips" id="fArea"></div></div>
+    <label class="f"><span>What did you choose?</span><em>Or what you're leaning towards.</em>
+      <textarea id="fChoice" placeholder="I'll…"></textarea></label>
+    <label class="f"><span>Why?</span><em>Your main reasons, and what you know right now.</em>
+      <textarea id="fWhy"></textarea></label>
+    <label class="f"><span>What do you expect to happen?</span><em>Make it specific enough to check later.</em>
+      <textarea id="fExpect" placeholder="e.g. Sales of this item at least double during the promo"></textarea></label>
+    <div class="f" style="margin-top:18px"><span style="font-weight:600">How sure are you?</span>
+      <div class="conf"><input type="range" id="fConf" min="50" max="99" value="70"><b id="fConfV">70%</b></div>
+      <div class="small muted" id="fConfHint"></div></div>
+    <div class="f" style="margin-top:18px"><span style="font-weight:600">Check back in</span>
+      <div class="chips" id="fWhen" style="margin-top:8px"></div>
+      <input type="date" id="fDate" style="margin-top:10px"></div>
+
+    <h2 style="margin-top:26px">Slow-down check <small>System 2, optional</small></h2>
+    <p class="small muted" style="margin:-4px 0 10px">Tick each one you've thought about. They come from your Pricing &amp; Decisions notes.</p>
+    <div class="bias" id="fBias"></div>
+
+    <details class="more"><summary>Other options you considered</summary>
+      <textarea id="fOptions" style="margin-top:8px" placeholder="What else could you do? What would make you change your mind?"></textarea></details>
+
+    <div class="formbar"><button class="btn" id="saveBtn">Save decision</button></div>
+  </form>
+</section>
+
+<!-- DETAIL -->
+<section id="v-detail" class="hidden"><div id="detail"></div></section>
+
+<!-- INSIGHTS -->
+<section id="v-insights" class="hidden">
+  <header class="top"><h1>Insights</h1><div class="sub">What your decisions are teaching you</div></header>
+  <div class="tiles">
+    <div class="tile"><b id="iTotal">0</b><span>decisions</span></div>
+    <div class="tile"><b id="iReviewed">0</b><span>checked back</span></div>
+    <div class="tile"><b id="iGood">–</b><span>good calls</span></div>
+  </div>
+  <h2>How sure vs. how right</h2>
+  <div class="card" id="calCard"></div>
+  <h2>Process vs. luck</h2>
+  <div class="card" id="pvl"></div>
+  <h2>Lessons</h2>
+  <div id="lessons"></div>
+  <h2>Backup</h2>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">Your journal lives only on this phone and is never uploaded. Export a backup now and then, and before deleting the app. Import adds to what's here and never deletes anything.</p>
+    <div class="row"><button class="btn soft" id="expBtn">Export backup</button><button class="btn ghost" id="impBtn">Import backup</button></div>
+    <input type="file" id="impFile" class="hidden">
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="v-tools" class="hidden">
+  <header class="top"><h1>Promo check</h1><div class="sub">Hermann Simon's question: how much more do we need to sell?</div></header>
+  <div class="card">
+    <div class="calc">
+      <label><span>Cost per item</span><div class="money"><input type="number" id="cCost" inputmode="decimal" step="0.01" value="8"></div></label>
+      <label><span>Normal price</span><div class="money"><input type="number" id="cPrice" inputmode="decimal" step="0.01" value="10"></div></label>
+      <label><span>New price</span><div class="money"><input type="number" id="cNew" inputmode="decimal" step="0.01" value="9"></div></label>
+      <label><span>…or % off</span><input type="number" id="cPct" inputmode="decimal" step="1" value="10"></label>
+    </div>
+    <div class="out" id="cOut"></div>
+    <button class="btn soft" id="cSave" style="margin-top:14px">Save as a decision</button>
+  </div>
+  <p class="small muted" style="margin-top:14px">This looks at profit per item only (gross profit). It doesn't count extra costs from selling more, or customers who would have bought anyway.</p>
+</section>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="journal" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Journal</button>
+  <button data-tab="insights"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 15l4-5 3 3 5-7"/></svg>Insights</button>
+  <button data-tab="new" class="plus"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <button data-tab="tools"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg>Promo check</button>
+</nav>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- storage ---------- */
+const KEY="decisions.v1";
+let D;try{D=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(D))D=[];}catch(e){D=[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){toast("Couldn't save. Is storage full?");}badge();}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d);};
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const daysUntil=s=>Math.round((parse(s)-parse(today()))/864e5);
+const nice=s=>parse(s).toLocaleDateString(undefined,{day:"numeric",month:"short",year:parse(s).getFullYear()===new Date().getFullYear()?undefined:"numeric"});
+
+/* ---------- vocab ---------- */
+const AREAS=[{id:"work",name:"Work"},{id:"money",name:"Money"},{id:"personal",name:"Personal"},{id:"other",name:"Other"}];
+const WHEN=[{id:7,name:"1 week"},{id:30,name:"1 month"},{id:90,name:"3 months"},{id:182,name:"6 months"}];
+const BIAS=[
+  {id:"anchor",name:"Anchoring",q:"Am I stuck on the first number or option I heard?"},
+  {id:"loss",name:"Loss aversion",q:"Am I avoiding a loss more than I'd chase an equal gain?"},
+  {id:"frame",name:"Framing",q:"Would I choose differently if it were worded the other way round?"},
+  {id:"fast",name:"System 1",q:"Did I decide in a flash? Would sleeping on it change anything?"},
+  {id:"sunk",name:"Sunk cost",q:"Am I carrying on just because of what I've already put in?"},
+  {id:"value",name:"Value",q:"(Pricing) What value does the customer actually see here?"}
+];
+const OUTCOME={better:["Better than expected","good"],same:["About as expected","mid"],worse:["Worse than expected","bad"]};
+const CAME={yes:["Yes","good",1],partly:["Partly","mid",.5],no:["No","bad",0]};
+const QUAL={good:["Good call","good"],unsure:["Not sure","mid"],change:["I'd decide differently","bad"]};
+const areaName=id=>(AREAS.find(a=>a.id===id)||{name:""}).name;
+
+/* ---------- journal list ---------- */
+function isDue(d){return d.status!=="reviewed"&&d.checkOn&&daysUntil(d.checkOn)<=0;}
+function itemHtml(d){
+  let meta=`<span class="pill">${esc(areaName(d.area))}</span>`;
+  if(d.status==="reviewed"){const o=OUTCOME[d.review.outcome],q=QUAL[d.review.quality];
+    meta+=`<span class="pill ${o[1]}">${o[0]}</span>${q?`<span class="pill ${q[1]}">${q[0]}</span>`:""}`;}
+  else if(isDue(d))meta+=`<span class="pill gold">Ready to check</span>`;
+  else meta+=`<span>Check ${daysUntil(d.checkOn)===1?"tomorrow":"in "+daysUntil(d.checkOn)+" days"} · ${nice(d.checkOn)}</span>`;
+  meta+=`<span>${d.conf}% sure</span>`;
+  return `<button class="item ${isDue(d)?"due":""}" data-id="${esc(d.id)}"><div class="t">${esc(d.title)}</div><div class="m">${meta}</div></button>`;
+}
+function renderList(){
+  const due=D.filter(isDue).sort((a,b)=>a.checkOn.localeCompare(b.checkOn));
+  const wait=D.filter(d=>d.status!=="reviewed"&&!isDue(d)).sort((a,b)=>a.checkOn.localeCompare(b.checkOn));
+  const done=D.filter(d=>d.status==="reviewed").sort((a,b)=>(b.review.at||"").localeCompare(a.review.at||""));
+  if(!D.length){$("list").innerHTML=`<div class="card empty"><b>Nothing here yet</b><p class="muted" style="margin:0 0 16px">Next time you face a real choice, at work or at home, write it down with what you expect to happen. In a few weeks you'll check back and see how your thinking held up.</p><button class="btn" data-go="new">Write your first decision</button></div>`;return;}
+  $("list").innerHTML=
+    (due.length?`<h2>Ready to check <small>${due.length}</small></h2>${due.map(itemHtml).join("")}`:"")+
+    (wait.length?`<h2>Waiting <small>${wait.length}</small></h2>${wait.map(itemHtml).join("")}`:"")+
+    (done.length?`<h2>Checked <small>${done.length}</small></h2>${done.map(itemHtml).join("")}`:"");
+}
+$("list").onclick=e=>{const b=e.target.closest("[data-id]");if(b)openDetail(b.dataset.id);const g=e.target.closest("[data-go]");if(g)openForm();};
+
+/* ---------- form ---------- */
+let F=null; // decision being edited
+function chips(el,items,cur,onPick){
+  el.innerHTML=items.map(it=>`<button type="button" class="chip" data-id="${esc(it.id)}" aria-pressed="${String(it.id)===String(cur)}">${esc(it.name)}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest(".chip");if(b)onPick(b.dataset.id);};
+}
+function confHint(v){
+  return v>=95?"Almost certain. Would you really be shocked if it went the other way?":v>=80?"Pretty sure. You'd expect to be wrong about 1 time in "+Math.max(2,Math.round(100/(100-v)))+".":v>=65?"Leaning one way, but it could easily go either way.":"Close to a coin flip.";
+}
+function openForm(prefill){
+  const d=prefill&&prefill.id?prefill:null;
+  F=Object.assign({area:"work",conf:70,when:30,checkOn:addDays(30),biases:{}},prefill||{});
+  $("formH").textContent=d?"Edit decision":"New decision";
+  $("fTitle").value=F.title||"";$("fChoice").value=F.choice||"";$("fWhy").value=F.why||"";$("fExpect").value=F.expect||"";$("fOptions").value=F.options||"";
+  $("fConf").value=F.conf;$("fDate").value=F.checkOn;$("fDate").min=addDays(1);
+  drawForm();show("new");
+  if(F.options)document.querySelector("details.more").open=true;
+}
+function drawForm(){
+  chips($("fArea"),AREAS,F.area,id=>{F.area=id;drawForm();});
+  const w=WHEN.find(x=>addDays(x.id)===$("fDate").value);
+  chips($("fWhen"),WHEN,w?w.id:"",id=>{$("fDate").value=addDays(+id);drawForm();});
+  $("fConfV").textContent=$("fConf").value+"%";$("fConfHint").textContent=confHint(+$("fConf").value);
+  $("fBias").innerHTML=BIAS.map(b=>`<label><input type="checkbox" data-b="${b.id}" ${F.biases[b.id]?"checked":""}><div><b>${b.name}</b><span>${esc(b.q)}</span></div></label>`).join("");
+}
+$("fConf").oninput=()=>{$("fConfV").textContent=$("fConf").value+"%";$("fConfHint").textContent=confHint(+$("fConf").value);};
+$("fDate").onchange=drawForm;
+$("fBias").onchange=e=>{const c=e.target.closest("[data-b]");if(c)F.biases[c.dataset.b]=c.checked;};
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const title=$("fTitle").value.trim();if(!title){$("fTitle").focus();return;}
+  const date=$("fDate").value||addDays(30);
+  const now=new Date().toISOString();
+  const rec={id:F.id||uid(),created:F.created||now,updated:now,title,area:F.area,choice:$("fChoice").value.trim(),why:$("fWhy").value.trim(),
+    expect:$("fExpect").value.trim(),conf:+$("fConf").value,checkOn:date,biases:Object.fromEntries(Object.entries(F.biases).filter(([,v])=>v)),
+    options:$("fOptions").value.trim(),status:F.status||"open",review:F.review||null};
+  const i=D.findIndex(x=>x.id===rec.id);if(i>=0)D[i]=rec;else D.unshift(rec);
+  save();F=null;
+  toast(i>=0?"Saved":`Saved. Check back ${daysUntil(date)<=1?"tomorrow":"on "+nice(date)}`);
+  openDetail(rec.id);
+};
+
+/* ---------- detail + review ---------- */
+let R={};
+function openDetail(id){
+  const d=D.find(x=>x.id===id);if(!d){show("journal");return;}
+  R={};
+  const bias=BIAS.filter(b=>d.biases&&d.biases[b.id]).map(b=>b.name);
+  let html=`<button class="back" data-back>‹ Journal</button><div class="dt">
+    <div class="small muted">${esc(areaName(d.area))} · decided ${nice(ymd(new Date(d.created)))}</div>
+    <h1>${esc(d.title)}</h1>
+    ${d.choice?`<div class="sec"><h3>I chose</h3><p>${esc(d.choice)}</p></div>`:""}
+    ${d.why?`<div class="sec"><h3>Why</h3><p>${esc(d.why)}</p></div>`:""}
+    ${d.options?`<div class="sec"><h3>Other options</h3><p>${esc(d.options)}</p></div>`:""}
+    ${bias.length?`<div class="sec"><h3>Slow-down check</h3><p>Thought about: ${esc(bias.join(", "))}</p></div>`:""}
+    <div class="predict"><div class="small muted" style="margin-bottom:4px">I expected</div><div class="p">${esc(d.expect||"(no prediction written)")}</div><div class="c">${d.conf}% sure</div></div>`;
+  if(d.status==="reviewed"){
+    const r=d.review,o=OUTCOME[r.outcome],c=CAME[r.came],q=QUAL[r.quality];
+    html+=`<div class="result"><div class="small muted">Checked ${nice(ymd(new Date(r.at)))}</div>
+      <div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${o?`<span class="pill ${o[1]}">${o[0]}</span>`:""}${c?`<span class="pill ${c[1]}">Prediction: ${c[0]}</span>`:""}${q?`<span class="pill ${q[1]}">${q[0]}</span>`:""}</div>
+      ${r.what?`<p style="margin:6px 0 0;white-space:pre-wrap">${esc(r.what)}</p>`:""}
+      ${r.lesson?`<div class="lesson"><small>Lesson</small>${esc(r.lesson)}</div>`:""}</div>`;
+  }else{
+    const n=daysUntil(d.checkOn);
+    html+=`<h2 style="margin-top:26px">${n<=0?"Time to check back":"Check back "+nice(d.checkOn)} ${n>0?`<small>in ${n} day${n===1?"":"s"}</small>`:""}</h2>
+      ${n>0?`<p class="small muted" style="margin-top:-4px">You can also check now if you already know how it went.</p>`:""}
+      <div class="card" id="rv">
+        <div class="q"><b>What actually happened?</b><textarea id="rWhat"></textarea></div>
+        <div class="q"><b>Overall it turned out…</b><div class="chips" data-r="outcome"></div></div>
+        <div class="q"><b>Did your prediction come true?</b><div class="chips" data-r="came"></div></div>
+        <div class="q"><b>Knowing only what you knew then, was it a good decision?</b>
+          <div class="small muted" style="margin:-4px 0 8px">A good decision can still have a bad result. That's luck, not judgement.</div><div class="chips" data-r="quality"></div></div>
+        <div class="q"><b>What will you do the same, or differently, next time?</b><textarea id="rLesson"></textarea></div>
+        <button class="btn gold" id="rSave" style="margin-top:18px">Save check-in</button>
+      </div>`;
+  }
+  html+=`<div class="dtools"><button data-edit>Edit</button>${d.status==="reviewed"?`<button data-reopen>Redo check-in</button>`:`<button data-later>Check again in 2 weeks</button>`}<button data-del>Delete</button></div></div>`;
+  $("detail").innerHTML=html;$("detail").dataset.id=id;
+  if(d.status!=="reviewed")drawReview();
+  show("detail");
+}
+function drawReview(){
+  const sets={outcome:OUTCOME,came:CAME,quality:QUAL};
+  document.querySelectorAll("#rv [data-r]").forEach(el=>{const k=el.dataset.r;
+    chips(el,Object.entries(sets[k]).map(([id,v])=>({id,name:v[0]})),R[k],id=>{R[k]=id;drawReview();});});
+}
+$("detail").onclick=e=>{
+  const d=D.find(x=>x.id===$("detail").dataset.id);if(!d)return;
+  if(e.target.closest("[data-back]"))return show("journal");
+  if(e.target.closest("[data-edit]"))return openForm(JSON.parse(JSON.stringify(d)));
+  if(e.target.closest("[data-del]")){if(!confirm("Delete this decision? This can't be undone."))return;D=D.filter(x=>x!==d);save();toast("Deleted");return show("journal");}
+  if(e.target.closest("[data-later]")){d.checkOn=addDays(14);d.updated=new Date().toISOString();save();toast("Moved to "+nice(d.checkOn));return openDetail(d.id);}
+  if(e.target.closest("[data-reopen]")){
+    // show the check-in form again, filled in; nothing changes until it's saved
+    const rv=d.review;d.status="open";openDetail(d.id);d.status="reviewed";
+    R={outcome:rv.outcome,came:rv.came,quality:rv.quality};$("rWhat").value=rv.what||"";$("rLesson").value=rv.lesson||"";drawReview();return;}
+  if(e.target.closest("#rSave")){
+    if(!R.outcome||!R.came||!R.quality){toast("Answer the three quick questions first");return;}
+    d.review={at:new Date().toISOString(),what:$("rWhat").value.trim(),outcome:R.outcome,came:R.came,quality:R.quality,lesson:$("rLesson").value.trim()};
+    d.status="reviewed";d.updated=new Date().toISOString();save();toast("Checked. Nice work.");openDetail(d.id);
+  }
+};
+
+/* ---------- insights ---------- */
+function renderInsights(){
+  const rev=D.filter(d=>d.status==="reviewed"&&d.review);
+  $("iTotal").textContent=D.length;$("iReviewed").textContent=rev.length;
+  const good=rev.filter(d=>d.review.quality==="good").length;
+  $("iGood").textContent=rev.length?Math.round(100*good/rev.length)+"%":"–";
+  // calibration
+  const B=[[50,59],[60,69],[70,79],[80,89],[90,99]];
+  const rows=B.map(([lo,hi])=>{const s=rev.filter(d=>d.conf>=lo&&d.conf<=hi);const hit=s.reduce((a,d)=>a+CAME[d.review.came][2],0);return{lo,hi,n:s.length,rate:s.length?hit/s.length:0};});
+  if(!rev.length){$("calCard").innerHTML=`<p class="muted" style="margin:0">Once you've checked back on a few decisions, this shows whether you're as right as you feel. The gold line is where you'd be if your confidence was spot on.</p>`;}
+  else{
+    const avgConf=rev.reduce((a,d)=>a+d.conf,0)/rev.length,avgHit=100*rev.reduce((a,d)=>a+CAME[d.review.came][2],0)/rev.length;
+    const gap=avgConf-avgHit;
+    const verdict=rev.length<5?`Check back on ${5-rev.length} more decision${rev.length===4?"":"s"} for a verdict. So far: ${Math.round(avgConf)}% sure on average, right ${Math.round(avgHit)}% of the time.`
+      :gap>10?`<b>You tend to be overconfident.</b> You're ${Math.round(avgConf)}% sure on average but right ${Math.round(avgHit)}% of the time. Try asking "what would make this go wrong?" before deciding.`
+      :gap<-10?`<b>You're better than you think.</b> You're right ${Math.round(avgHit)}% of the time but only ${Math.round(avgConf)}% sure on average. You can trust your judgement a bit more.`
+      :`<b>Well calibrated.</b> You're ${Math.round(avgConf)}% sure on average and right ${Math.round(avgHit)}% of the time. Your confidence means something.`;
+    $("calCard").innerHTML=`<div class="cal"><div class="r small muted"><span>Sure</span><span></span><span>Right</span></div>${rows.map(r=>`<div class="r"><span>${r.lo}–${r.hi}%</span>
+      <div class="bar">${r.n?`<i style="width:${Math.round(100*r.rate)}%"></i>`:""}<s style="left:${(r.lo+r.hi)/2}%"></s></div>
+      <span class="muted small">${r.n?Math.round(100*r.rate)+"%":"–"}</span></div>`).join("")}</div>
+      <div class="small muted" style="margin-top:10px">Bars: how often you were right. Gold line: how often you'd expect to be.</div>
+      <div class="verdict">${verdict}</div>`;
+  }
+  // process vs luck
+  const cell=(q,o)=>rev.filter(d=>(q==="good"?d.review.quality==="good":d.review.quality!=="good")&&(o==="good"?d.review.outcome!=="worse":d.review.outcome==="worse")).length;
+  $("pvl").innerHTML=rev.length?`<div class="small muted" style="margin-bottom:10px">Separates how well you decided from how things happened to turn out.</div>
+    <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;font-size:14px;align-items:center;text-align:center">
+      <span></span><b class="small">Turned out OK</b><b class="small">Turned out badly</b>
+      <b class="small" style="text-align:left">Good call</b><div class="pill good" style="padding:10px">${cell("good","good")}<br><span class="small">deserved it</span></div><div class="pill mid" style="padding:10px">${cell("good","bad")}<br><span class="small">bad luck</span></div>
+      <b class="small" style="text-align:left">Shaky call</b><div class="pill mid" style="padding:10px">${cell("bad","good")}<br><span class="small">got lucky</span></div><div class="pill bad" style="padding:10px">${cell("bad","bad")}<br><span class="small">learn from it</span></div>
+    </div>`:`<p class="muted" style="margin:0">After a few check-ins, this shows which results came from good decisions and which were luck.</p>`;
+  const ls=rev.filter(d=>d.review.lesson).slice(0,12);
+  $("lessons").innerHTML=ls.length?`<div class="card">${ls.map(d=>`<div class="lesson"><small>${esc(d.title)}</small>${esc(d.review.lesson)}</div>`).join("")}</div>`:`<div class="card"><p class="muted" style="margin:0">Lessons from your check-ins will collect here.</p></div>`;
+}
+
+/* ---------- promo check ---------- */
+const money=n=>"$"+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,"");
+let lastCalc=null;
+function calc(src){
+  const c=+$("cCost").value,p=+$("cPrice").value;
+  if(src==="pct"){const pct=+$("cPct").value;$("cNew").value=(Math.round(p*(1-pct/100)*100)/100)||"";}
+  else{const np=+$("cNew").value;if(p>0&&np>0)$("cPct").value=Math.round(1000*(1-np/p))/10;}
+  const np=+$("cNew").value;
+  const out=$("cOut");lastCalc=null;
+  if(!(c>=0&&p>0&&np>0)){out.innerHTML=`<p class="muted" style="margin:0">Fill in the cost and both prices.</p>`;return;}
+  const m0=p-c,m1=np-c;
+  if(m0<=0){out.innerHTML=`<p style="margin:0">At ${money(p)} you're not making a profit on each item to begin with.</p>`;return;}
+  if(Math.abs(m1)<0.005){out.innerHTML=`<div class="big">No profit left</div><p>At ${money(np)} you only cover the cost of each item, so no amount of extra sales makes money.</p>`;lastCalc={c,p,np,txt:`At ${money(np)} there is no profit on any sale.`};return;}
+  if(m1<0){out.innerHTML=`<div class="big">Loss on every sale</div><p>At ${money(np)} each item costs more than it brings in, so selling more makes it worse. Kahneman's warning applies too: customers may now expect ${money(np)}.</p>`;lastCalc={c,p,np,txt:`Each sale loses money at ${money(np)}.`};return;}
+  const f=m0/m1;
+  if(np<p){
+    const more=Math.round((f-1)*100);
+    const txt=`Profit per item drops from ${money(m0)} to ${money(m1)}, so you need to sell ${f.toFixed(2).replace(/\.?0+$/,"")}× as many (${more}% more) just to make the same profit.`;
+    out.innerHTML=`<div class="small muted">To break even you need to sell</div><div class="big">${more}% more</div>
+      <p>${txt}</p><p class="small muted">Kahneman's question: will ${money(np)} become the new anchor, so ${money(p)} feels expensive after the promo?</p>`;
+    lastCalc={c,p,np,txt};
+  }else if(np>p){
+    const lift=Math.round((m1/m0-1)*100),fewer=Math.round((1-m0/m1)*100);
+    const txt=`Profit per item rises from ${money(m0)} to ${money(m1)} (+${lift}%). You could sell ${fewer}% fewer and still make the same profit.`;
+    out.innerHTML=`<div class="small muted">Profit per item goes up</div><div class="big">+${lift}%</div><p>${txt}</p><p class="small muted">Simon's point: price is the strongest profit lever, if volume holds.</p>`;
+    lastCalc={c,p,np,txt};
+  }else out.innerHTML=`<p style="margin:0">Same price, so nothing changes.</p>`;
+}
+["cCost","cPrice","cNew"].forEach(id=>$(id).oninput=()=>calc("new"));
+$("cPct").oninput=()=>calc("pct");
+$("cSave").onclick=()=>{
+  if(!lastCalc){toast("Fill in the numbers first");return;}
+  const {p,np,c,txt}=lastCalc;
+  openForm({title:`${np<p?"Promo":"Price change"}: ${money(p)} → ${money(np)}`,area:"work",why:`Cost ${money(c)}. ${txt}`,expect:np<p?"Sales rise enough to beat break-even":"Sales hold up well enough to make more profit",biases:{value:true}});
+};
+
+/* ---------- backup ---------- */
+$("expBtn").onclick=async()=>{
+  const name=`decision-journal-backup-${today()}.json`;
+  const blob=new Blob([JSON.stringify({app:"decision-journal",v:1,exported:new Date().toISOString(),decisions:D},null,1)],{type:"application/json"});
+  const file=new File([blob],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return;}catch(e){if(e.name==="AbortError")return;}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup saved");
+};
+$("impBtn").onclick=()=>$("impFile").click();
+$("impFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  let d;try{d=JSON.parse(await f.text());}catch(err){toast("That file isn't a backup I can read.");return;}
+  const list=d&&d.app==="decision-journal"&&Array.isArray(d.decisions)?d.decisions.filter(x=>x&&x.id&&x.title):null;
+  if(!list){toast("That file isn't a Decision Journal backup.");return;}
+  const have=new Map(D.map(x=>[x.id,x]));
+  const add=list.filter(x=>!have.has(x.id)),upd=list.filter(x=>have.has(x.id)&&(x.updated||"")>(have.get(x.id).updated||""));
+  if(!add.length&&!upd.length){toast("Nothing new in that backup.");return;}
+  if(!confirm(`Add ${add.length} decision${add.length===1?"":"s"}${upd.length?` and update ${upd.length}`:""} from this backup?\n\nNothing on this phone will be deleted.`))return;
+  upd.forEach(x=>{D[D.findIndex(y=>y.id===x.id)]=x;});D=D.concat(add);save();renderInsights();toast("Backup added");
+};
+
+/* ---------- tabs ---------- */
+function show(v){
+  ["journal","new","detail","insights","tools"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));
+  const tab=v==="detail"?"journal":v;
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  if(v==="journal")renderList();if(v==="insights")renderInsights();
+  window.scrollTo(0,0);
+}
+document.querySelector("nav.tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab==="new")openForm();else show(b.dataset.tab);};
+function badge(){const n=D.filter(isDue).length;if(navigator.setAppBadge){(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});}}
+let tt;function toast(m){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.appendChild(el);}el.textContent=m;clearTimeout(tt);tt=setTimeout(()=>el.remove(),2800);}
+
+calc("new");show("journal");badge();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("v-journal").classList.contains("hidden"))renderList();badge();});
+
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use)){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
