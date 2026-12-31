@@ -12,3 +12,8 @@ you knew then.
 
 The journal stays on the phone and is never uploaded. Export and Import are on Insights.
 Works offline after the first visit. When any file changes, bump `VERSION` in `sw.js`.
+
+## Feature ideas
+
+**Suggest a feature** in the app saves ideas on the device and submits them as GitHub issues on this repo
+(filled in, then confirmed on GitHub). The code is `ideas.js`, the same file in every app.
